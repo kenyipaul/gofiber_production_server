@@ -1,0 +1,52 @@
+# ─── Application ──────────────────────────────────────────────────────────
+APP_ENV=development                    # environment: development | staging | production
+APP_NAME=go-prod-server                # application name
+APP_PORT=8080                          # HTTP server port
+APP_VERSION=1.0.0                      # application version
+LOG_LEVEL=debug                        # log level: debug | info | warn | error | fatal
+
+# ─── Database (PostgreSQL) ────────────────────────────────────────────────
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/goprodserver?sslmode=disable
+DATABASE_MAX_CONNS=25                  # maximum connections in pool
+DATABASE_MIN_CONNS=5                   # minimum idle connections
+DATABASE_MAX_CONN_LIFETIME=1h          # maximum connection lifetime
+DATABASE_MAX_CONN_IDLE_TIME=30m        # maximum idle connection time
+DATABASE_MIGRATE_ON_STARTUP=true       # auto-run migrations on startup (dev only)
+
+# ─── Redis ────────────────────────────────────────────────────────────────
+REDIS_URL=redis://localhost:6379/0
+REDIS_POOL_SIZE=10
+REDIS_MIN_IDLE_CONNS=5
+REDIS_MAX_RETRIES=3
+REDIS_DIAL_TIMEOUT=5s
+REDIS_READ_TIMEOUT=3s
+REDIS_WRITE_TIMEOUT=3s
+
+# ─── Authentication ───────────────────────────────────────────────────────
+JWT_SECRET=replace-with-256-bit-random-secret-minimum-32-chars!!
+JWT_ACCESS_TOKEN_TTL=15m               # access token expiry
+JWT_REFRESH_TOKEN_TTL=168h             # refresh token expiry (7 days)
+JWT_ISSUER=go-prod-server
+
+# ─── Rate Limiting ────────────────────────────────────────────────────────
+RATE_LIMIT_AUTH_MAX=5                  # auth endpoints: requests per minute per IP
+RATE_LIMIT_PUBLIC_MAX=100              # public endpoints: requests per minute per IP
+RATE_LIMIT_AUTHED_MAX=1000             # authenticated endpoints: requests per minute per user
+RATE_LIMIT_ADMIN_MAX=5000              # admin endpoints: requests per minute per user
+
+# ─── CORS ─────────────────────────────────────────────────────────────────
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+
+# ─── OpenTelemetry ────────────────────────────────────────────────────────
+OTEL_ENABLED=false                     # enable OpenTelemetry tracing
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+OTEL_SERVICE_NAME=go-prod-server
+OTEL_SAMPLE_RATE=0.1                   # trace sample rate (0.0 - 1.0)
+
+# ─── Asynq (Background Jobs) ─────────────────────────────────────────────
+ASYNQ_CONCURRENCY=10                   # number of concurrent workers
+ASYNQ_REDIS_URL=redis://localhost:6379/1
+
+# ─── Security ─────────────────────────────────────────────────────────────
+CSP_DIRECTIVES=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'
+HSTS_MAX_AGE=31536000

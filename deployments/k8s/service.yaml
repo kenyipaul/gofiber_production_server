@@ -1,0 +1,17 @@
+# File: deployments/k8s/service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-prod-server
+  labels:
+    app: go-prod-server
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      name: http
+      protocol: TCP
+  selector:
+    app: go-prod-server

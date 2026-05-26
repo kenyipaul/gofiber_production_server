@@ -1,0 +1,84 @@
+# File: deployments/docker-compose.yml
+
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    container_name: goprod-api
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+      APP_PORT: 8080
+      LOG_LEVEL: debug
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/goprodserver?sslmode=disable
+      DATABASE_MIGRATE_ON_STARTUP: "true"
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: development-jwt-secret-change-in-production-min-32-chars!!
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - goprod-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: goprod-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: goprodserver
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - goprod-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: goprod-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - goprod-network
+
+  adminer:
+    image: adminer:latest
+    container_name: goprod-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - goprod-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  goprod-network:
+    driver: bridge
